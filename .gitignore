@@ -1,0 +1,5 @@
+android/build/
+android/Bluey.apk
+android/Bluey.apk.idsig
+__pycache__/
+*.pyc

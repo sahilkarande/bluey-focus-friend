@@ -1,0 +1,78 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Bluey</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #07091a; overflow: hidden; color: #fff;
+    font-family: system-ui, sans-serif; touch-action: none; user-select: none; -webkit-user-select: none; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+  #dot { position: fixed; top: 10px; right: 12px; width: 8px; height: 8px;
+    border-radius: 50%; background: #555; opacity: .7; transition: background .3s; }
+  .preview #lbl, .preview #dot { display: none; }
+  #lbl { position: fixed; left: 12px; bottom: 8px; color: #ffffff30; font-size: 12px; letter-spacing: .05em; }
+
+  #feed { position: fixed; right: 14px; bottom: 12px; padding: 8px 14px; border: 0; border-radius: 999px;
+    background: #ffffff1f; color: #fff; font-size: 18px; font-weight: 600; display: none; }
+  #feed.show { display: block; }
+  #feed:active { transform: scale(.94); }
+
+  .sheet { position: fixed; inset: 0; background: #070a1ee8; backdrop-filter: blur(6px);
+    display: flex; flex-direction: column; justify-content: center; padding: 3vh 5vw; box-sizing: border-box;
+    transform: translateY(100%); transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+  .sheet.open { transform: none; }
+  .sheet h2 { margin: 0 0 1.5vh; font-size: clamp(14px, 4.5vh, 24px); font-weight: 650; }
+  .close { position: absolute; top: 12px; right: 16px; width: 40px; height: 40px; border-radius: 50%;
+    border: 0; background: #ffffff1a; color: #fff; font-size: 20px; }
+
+  .chips { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 3vh; }
+  .chips button { border: 2px solid transparent; background: #ffffff14; color: #fff; border-radius: 16px;
+    padding: 8px 12px; font-size: clamp(18px, 7vh, 32px); display: flex; flex-direction: column; align-items: center; min-width: 72px; }
+  .chips button small { font-size: 11px; opacity: .7; margin-top: 2px; }
+  .chips button.on { border-color: #6ea8ff; background: #6ea8ff26; }
+
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 2vh; }
+  .card { background: #ffffff10; border-radius: 16px; padding: 1.6vh 14px; }
+  .card b { display: block; font-size: clamp(16px, 7vh, 34px); }
+  .card span { font-size: 12px; opacity: .65; }
+  #st-level { font-size: 13px; opacity: .7; margin-bottom: 1vh; }
+  #st-bars { display: flex; align-items: flex-end; gap: 10px; height: 28vh; }
+  .bar { flex: 1; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; font-size: 11px; }
+  .bar i { display: block; width: 100%; max-width: 46px; background: linear-gradient(#8fb4ff, #4c5fe0); border-radius: 8px 8px 3px 3px; }
+  .bar span { opacity: .65; margin-top: 4px; }
+  .bar .v { opacity: .9; margin: 0 0 4px; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="dot"></div>
+<div id="lbl"></div>
+<button id="feed">🫐 ×0</button>
+
+<div id="menu" class="sheet">
+  <button class="close">✕</button>
+  <h2>Pick a fruit</h2>
+  <div class="chips" id="fruits"></div>
+  <h2>Accessory</h2>
+  <div class="chips" id="accs"></div>
+</div>
+
+<div id="stats" class="sheet">
+  <button class="close">✕</button>
+  <h2>Your focus</h2>
+  <div class="grid">
+    <div class="card"><b id="st-today">0m</b><span>focused today</span></div>
+    <div class="card"><b id="st-sessions">0</b><span>sessions today</span></div>
+    <div class="card"><b id="st-longest">0m</b><span>longest streak today</span></div>
+    <div class="card"><b id="st-streak">0</b><span>day streak (25m+/day)</span></div>
+  </div>
+  <div id="st-level"></div>
+  <div id="st-bars"></div>
+</div>
+
+<script src="js/brain.js"></script>
+<script src="js/draw.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>

@@ -1,0 +1,2 @@
+# Bluey: let the logged-in user talk to Android phones in USB accessory mode (AOA).
+SUBSYSTEM=="usb", ATTR{idVendor}=="18d1", ATTR{idProduct}=="2d0[0-5]", MODE="0666", TAG+="uaccess"

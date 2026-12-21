@@ -1,0 +1,8 @@
+{
+  "uuid": "bluey@local",
+  "name": "Bluey",
+  "description": "Sends cursor position, idle time and lock state to the Bluey phone app over USB (localhost:8765).",
+  "shell-version": ["45", "46", "47", "48", "49"],
+  "session-modes": ["user", "unlock-dialog"],
+  "url": ""
+}
