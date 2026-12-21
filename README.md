@@ -1,6 +1,6 @@
 # Bluey 🫐 — a blueberry focus friend for Linux + Android
 
-Bluey lives on your Android phone, propped up next to your laptop. Its eyes follow your laptop's mouse cursor, it reacts to how you work, and it falls asleep when you lock up. Plug the phone in over USB and Bluey just opens. No Wi-Fi pairing, no USB debugging, no developer options.
+Bluey is a glossy little blueberry with glowing `</>` headphones and glasses who lives on your Android phone, propped up next to your laptop. Its eyes follow your laptop's mouse cursor, it reacts to how you work, and it falls asleep when you lock up. Plug the phone in over USB and Bluey just opens. No Wi-Fi pairing, no USB debugging, no developer options.
 
 ![Bluey](docs/img/hero.png)
 
@@ -21,7 +21,8 @@ This project is inspired by **[Bluey by Riley](https://github.com/rbrown101010/b
 | Connection | Wi-Fi + QR pairing | **USB cable**, Android Open Accessory: plug in and it opens by itself |
 | How it judges focus | Screenshots sent to OpenAI | **No AI, no screenshots, no API key.** Activity, idle time, app and window title stay on your machine |
 | Personality | Speech bubbles, voice input, nudges with a pointer | **16 moods**, speech bubbles, reacts to typing, apps, battery, heat, notifications and time of day |
-| Extras | Focus sessions with a timeline | **Skins & accessories, pet & feed, levels, stats & streaks** |
+| Look | Blueberry character | Glossy 3D-style fruit at a desk with `</>` headphones, glasses and mood props, **8 fruits** to choose from |
+| Extras | Focus sessions with a timeline | **Outfits, pet & feed, levels, stats & streaks** |
 
 None of the original code is used here; everything in this repo was written for this project.
 
@@ -30,8 +31,10 @@ None of the original code is used here; everything in this repo was written for 
 ### Follows your cursor, everywhere
 A GNOME Shell extension reads the real cursor position about 60 times a second (works on Wayland, across all apps and monitors) and streams it to the phone over USB. Bluey's eyes track it smoothly, and it blinks on its own.
 
-### 16 moods
+### 16 moods, with props
 ![Moods](docs/img/moods.png)
+
+Bluey sits at its desk and brings props to match the mood: a laptop when focused, a glowing **?** when curious, a starry blanket and Zzz when sleepy, YouTube/Instagram/Netflix icons when it catches you slacking, sparkles when excited, and little cheer lines when happy.
 
 | Mood | When it happens |
 |---|---|
@@ -60,10 +63,10 @@ A 2-minute break resets the focus timer. Moods blend smoothly into each other an
 ### Day & night
 Sunglasses at lunchtime, sleepy eyes and yawns after 10 pm, a starry sky and *"It's late… time to sleep? 🌙"* after midnight, and a greeting the first time you connect each day.
 
-### Skins & accessories
-![Skins](docs/img/skins.png)
+### Fruits & outfits
+![Fruits](docs/img/skins.png)
 
-Long-press Bluey to pick a fruit (blueberry, strawberry, grape, orange, kiwi) and an accessory (party hat, sunglasses, bow, crown, headphones, glasses). Moods still tint each fruit.
+Long-press Bluey to dress it up: **8 fruits** (blueberry, strawberry, grape, orange, lemon, peach, green apple, kiwi), **eyewear** (glasses, sunglasses or none), **headphones** on or off, and a **hat** (party hat, crown, bow). Moods still tint each fruit.
 
 ### Pet, feed & level up
 Stroke Bluey for heart eyes. Each finished 25-minute focus session earns a berry; tap 🫐 to feed it. Bluey grows a little and levels up every 5 berries.
@@ -119,7 +122,7 @@ Nothing leaves your desk. The laptop only talks to `127.0.0.1` and the USB cable
 
 ## Tinkering
 
-- Open `extension/bluey@local/face/index.html` in a browser to play with the face using your mouse. Keys `1`–`0` force a mood, `Esc` goes back to auto, `m` opens the outfit menu, `s` the stats, `b` adds a berry, `n` fakes a notification. URL options: `?mood=happy&skin=orange&acc=crown`.
+- Open `extension/bluey@local/face/index.html` in a browser to play with the face using your mouse. Keys `1`–`0` force a mood, `Esc` goes back to auto, `m` opens the outfit menu, `s` the stats, `b` adds a berry, `n` fakes a notification. URL options: `?mood=happy&skin=orange&hat=crown&eye=shades&hp=0`.
 - After changes: run `./install.sh`, log out and back in if you touched the extension, and reinstall the APK on the phone.
 - Logs: `journalctl --user -u bluey-link -f` (USB link) and `journalctl --user -b /usr/bin/gnome-shell | grep -i bluey` (extension).
 

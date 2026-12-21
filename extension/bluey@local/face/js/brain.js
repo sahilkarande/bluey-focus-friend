@@ -4,18 +4,19 @@
 // c: colour [h,s,l]. lid: top eyelid. se: happy ^^ eyes. br: brow raise. bt: brow tilt (+ worried, - angry)
 // ba: one brow up. sm: smile. op: mouth open. o: little "o" mouth. bl: blush. bo: bounce. ps: pupil size.
 // sp: sparkles. dz: dizzy. puff: puffed up. tear. zz: sleeping z's. side: side-eye. sweat. hearts. chew.
+// props: laptop, burst (happy lines), question (?), apps (YouTube/Instagram/Netflix), blanket.
 const MOODS = {
-  calm:       { c: [228, 78, 56], o: 1, bl: .35 },
-  focused:    { c: [248, 72, 50], lid: .28, br: -.3, bt: -.25, sm: .15, bl: .2, ps: .9 },
-  happy:      { c: [198, 88, 56], se: 1, br: .5, sm: 1, op: .7, bl: .9, bo: 1 },
+  calm:       { c: [236, 70, 54], o: 1, bl: .35 },
+  focused:    { c: [244, 68, 48], lid: .3, br: -.3, bt: -.35, sm: -.25, bl: .25, ps: .9, laptop: 1 },
+  happy:      { c: [214, 80, 56], se: 1, br: .5, sm: 1, op: .8, bl: .9, bo: 1, burst: 1 },
   excited:    { c: [275, 82, 62], br: .8, sm: 1, op: 1, bl: .8, bo: 1.6, ps: 1.25, sp: 1 },
-  curious:    { c: [182, 62, 48], lid: .05, br: .3, ba: 1, o: .6, bl: .3, ps: 1.1 },
+  curious:    { c: [196, 62, 50], lid: .05, br: .3, ba: 1, o: .6, bl: .4, ps: 1.1, question: 1 },
   dizzy:      { c: [0, 70, 55], lid: .1, br: .4, ba: -.6, sm: -.2, op: .3, o: .4, bl: .3, bo: .5, ps: .8, dz: 1 },
   angry:      { c: [352, 72, 50], lid: .25, br: -.4, bt: -1, sm: -.6, bl: .1, ps: .75, puff: 1 },
   sad:        { c: [215, 28, 48], lid: .3, br: .2, bt: .8, sm: -.8, ps: 1.15, tear: 1 },
-  sleepy:     { c: [225, 48, 44], lid: .6, br: -.1, bt: .3, o: .5, bl: .15 },
-  asleep:     { c: [226, 26, 32], lid: 1, br: -.2, bt: .2, sm: .1, zz: 1 },
-  suspicious: { c: [262, 45, 46], lid: .5, br: -.1, bt: -.5, ba: .7, sm: -.2, side: 1, ps: .85 },
+  sleepy:     { c: [230, 48, 44], lid: .75, br: -.1, bt: .3, op: .7, sm: .02, bl: .3, blanket: 1, zz: .6 },
+  asleep:     { c: [230, 30, 34], lid: 1, br: -.2, bt: .2, sm: .1, zz: 1, blanket: 1 },
+  suspicious: { c: [256, 45, 46], lid: .5, br: -.1, bt: -.5, ba: .7, sm: -.3, side: 1, ps: .85, apps: 1 },
   worried:    { c: [208, 45, 55], lid: .02, br: .7, bt: 1, sm: -.45, op: .15, ps: 1.2, sweat: 1, bl: .1 },
   hot:        { c: [14, 78, 55], lid: .35, br: .2, bt: .6, sm: -.15, op: .6, sweat: 1, bl: 1 },
   love:       { c: [322, 72, 64], se: 1, br: .4, sm: .8, op: .2, bl: 1, hearts: 1, bo: .3 },
@@ -23,7 +24,7 @@ const MOODS = {
   yawn:       { c: [226, 50, 46], lid: .75, br: .3, bt: .4, op: 1.2, sm: .02, bl: .1 },
 };
 const KEYS = ['lid','se','br','bt','ba','sm','op','o','bl','bo','ps','sp','dz','puff','tear','zz',
-              'side','sweat','hearts','chew','look'];
+              'side','sweat','hearts','chew','look','laptop','burst','question','apps','blanket'];
 const DEF = { ps: 1 };
 const MOOD_NAMES = Object.keys(MOODS);
 
@@ -40,12 +41,22 @@ const STORE_KEY = 'bluey.v1';
 const store = (() => {
   let s = {};
   try { s = JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); } catch (e) {}
-  return Object.assign({ days: {}, berries: 0, fed: 0, pets: 0, skin: 'blueberry', acc: 'none', lastGreet: '', hinted: false }, s);
+  const st = Object.assign({ days: {}, berries: 0, fed: 0, pets: 0, skin: 'blueberry', eyewear: 'glasses', hp: true,
+                             hat: 'none', lastGreet: '', hinted: false }, s);
+  if (st.acc) {   // migrate the old single-accessory setting
+    if (st.acc === 'shades' || st.acc === 'glasses') st.eyewear = st.acc;
+    else if (st.acc === 'headphones') st.hp = true;
+    else if (st.acc !== 'none') st.hat = st.acc;
+    delete st.acc;
+  }
+  return st;
 })();
-// preview overrides (?skin=strawberry&acc=crown) — not saved
+// preview overrides (?skin=strawberry&hat=crown&eye=shades&hp=0) — not saved
 const _qs = new URLSearchParams(location.search);
 if (_qs.get('skin')) store.skin = _qs.get('skin');
-if (_qs.get('acc')) store.acc = _qs.get('acc');
+if (_qs.get('hat')) store.hat = _qs.get('hat');
+if (_qs.get('eye')) store.eyewear = _qs.get('eye');
+if (_qs.get('hp')) store.hp = _qs.get('hp') !== '0';
 if (_qs.has('preview')) { store.lastGreet = today(); document.documentElement.classList.add('preview'); }   // clean screenshots
 function save() { if (_qs.has('preview')) return;
   try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) {} }

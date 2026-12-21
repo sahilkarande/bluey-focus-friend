@@ -77,10 +77,15 @@ function level() { return 1 + Math.floor(store.fed / 5); }
 
 // ---------- outfit menu (long-press) ----------
 function openMenu() {
-  const fr = document.getElementById('fruits'), ac = document.getElementById('accs');
-  fr.innerHTML = ''; ac.innerHTML = '';
-  for (const [id, s] of Object.entries(SKINS)) fr.appendChild(chip(`${s.emoji}<small>${s.name}</small>`, store.skin === id, () => { store.skin = id; save(); openMenu(); }));
-  for (const [id, a] of Object.entries(ACCESSORIES)) ac.appendChild(chip(`${a.emoji}<small>${a.name}</small>`, store.acc === id, () => { store.acc = id; save(); openMenu(); }));
+  const rows = { fruits: [SKINS, 'skin'], eyes: [EYEWEAR, 'eyewear'], hats: [HATS, 'hat'] };
+  for (const [elId, [items, key]] of Object.entries(rows)) {
+    const el = document.getElementById(elId); el.innerHTML = '';
+    for (const [id, it] of Object.entries(items))
+      el.appendChild(chip(`${it.emoji}<small>${it.name}</small>`, store[key] === id, () => { store[key] = id; save(); openMenu(); }));
+  }
+  const hp = document.getElementById('hp'); hp.innerHTML = '';
+  hp.appendChild(chip('🎧<small>On</small>', store.hp, () => { store.hp = true; save(); openMenu(); }));
+  hp.appendChild(chip('✖️<small>Off</small>', !store.hp, () => { store.hp = false; save(); openMenu(); }));
   menu.classList.add('open'); updateFeed();
 }
 function chip(html, on, fn) {
@@ -147,7 +152,8 @@ function frame(t) {
   if (want !== mood && (tn - moodSince > 1500 || PRIORITY.has(want) || forced)) { mood = want; moodSince = tn; }
   const M = MOODS[mood];
 
-  const k = 1 - Math.exp(-dt * 5);
+  const PREVIEW = document.documentElement.classList.contains('preview');
+  const k = PREVIEW ? 1 : 1 - Math.exp(-dt * 5);
   const tc = moodColor(mood, t);
   const dh = ((tc[0] - P.c[0] + 540) % 360) - 180;
   P.c[0] = (P.c[0] + dh * (mood === 'dizzy' ? 1 : k) + 360) % 360;
@@ -161,7 +167,7 @@ function frame(t) {
   tx = lerp(tx, .95, P.side); ty = lerp(ty, .1, P.side);
   if (tn < S.notifUntil) { tx = .9; ty = -.9; }
   if (mood === 'asleep') { tx = 0; ty = .3; }
-  const gk = 1 - Math.exp(-dt * 14);
+  const gk = PREVIEW ? 1 : 1 - Math.exp(-dt * 14);
   gx = lerp(gx, tx, gk); gy = lerp(gy, ty, gk);
 
   if (tn > nextBlink) { blink = tn; nextBlink = tn + 2200 + Math.random() * 4000; }

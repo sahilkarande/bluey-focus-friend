@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Bluey</title>
 <style>
-  html, body { margin: 0; height: 100%; background: #07091a; overflow: hidden; color: #fff;
+  html, body { margin: 0; height: 100%; background: #0b0a24; overflow: hidden; color: #fff;
     font-family: system-ui, sans-serif; touch-action: none; user-select: none; -webkit-user-select: none; }
   canvas { display: block; width: 100vw; height: 100vh; }
   #dot { position: fixed; top: 10px; right: 12px; width: 8px; height: 8px;
@@ -26,10 +26,11 @@
   .close { position: absolute; top: 12px; right: 16px; width: 40px; height: 40px; border-radius: 50%;
     border: 0; background: #ffffff1a; color: #fff; font-size: 20px; }
 
-  .chips { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 3vh; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 2.5vh; }
   .chips button { border: 2px solid transparent; background: #ffffff14; color: #fff; border-radius: 16px;
-    padding: 8px 12px; font-size: clamp(18px, 7vh, 32px); display: flex; flex-direction: column; align-items: center; min-width: 72px; }
+    padding: 6px 10px; font-size: clamp(16px, 6vh, 28px); display: flex; flex-direction: column; align-items: center; min-width: 64px; }
   .chips button small { font-size: 11px; opacity: .7; margin-top: 2px; }
+  .menu-row { display: flex; gap: 4vw; flex-wrap: wrap; }
   .chips button.on { border-color: #6ea8ff; background: #6ea8ff26; }
 
   .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 2vh; }
@@ -54,8 +55,11 @@
   <button class="close">✕</button>
   <h2>Pick a fruit</h2>
   <div class="chips" id="fruits"></div>
-  <h2>Accessory</h2>
-  <div class="chips" id="accs"></div>
+  <div class="menu-row">
+    <div><h2>Eyewear</h2><div class="chips" id="eyes"></div></div>
+    <div><h2>Headphones</h2><div class="chips" id="hp"></div></div>
+    <div><h2>Hat</h2><div class="chips" id="hats"></div></div>
+  </div>
 </div>
 
 <div id="stats" class="sheet">
