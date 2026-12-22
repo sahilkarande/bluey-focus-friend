@@ -277,7 +277,7 @@ def stream(dev):
 
 def main():
     vendors = android_vendors()
-    tried = set()
+    tried = {}
     log("Bluey link running — plug in your phone")
     while True:
         acc = find_accessory()
@@ -291,10 +291,11 @@ def main():
         present = set()
         for dev in usb_devices():
             present.add(dev["key"])
-            if dev["key"] not in tried and looks_like_phone(dev, vendors):
-                tried.add(dev["key"])
+            # ask again every 8 s: phones sometimes ignore the first request (locked, mode change in progress)
+            if time.monotonic() - tried.get(dev["key"], -1e9) > 8 and looks_like_phone(dev, vendors):
+                tried[dev["key"]] = time.monotonic()
                 switch_to_accessory(dev)
-        tried &= present   # forget unplugged devices so a replug is tried again
+        tried = {k: v for k, v in tried.items() if k in present}   # forget unplugged devices
         time.sleep(1)
 
 
