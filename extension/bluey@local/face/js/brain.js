@@ -1,32 +1,34 @@
 'use strict';
-// ============ Bluey brain: inputs from the laptop, moods, stats ============
+// ============ Bluey brain: inputs from the laptop, moods, focus sessions, stats ============
 
-// c: colour [h,s,l]. lid: top eyelid. se: happy ^^ eyes. br: brow raise. bt: brow tilt (+ worried, - angry)
-// ba: one brow up. sm: smile. op: mouth open. o: little "o" mouth. bl: blush. bo: bounce. ps: pupil size.
-// sp: sparkles. dz: dizzy. puff: puffed up. tear. zz: sleeping z's. side: side-eye. sweat. hearts. chew.
-// props: laptop, burst (happy lines), question (?), apps (YouTube/Instagram/Netflix), blanket.
+// Expressions for the plush face.
+// open: eye openness. happy: ^^ eyes. sleep: closed ‿ eyes. big: eye size. flat: annoyed flat lids.
+// smile (-1..1). mo: mouth open. o: little "o" mouth. blush. tilt: head tilt. chew. dz: dizzy swirl eyes. side: side-eye.
+// fx: lines (little yellow dashes), q (?), zz, hearts, sweat, tear, grr.
 const MOODS = {
-  calm:       { c: [236, 70, 54], o: 1, bl: .35 },
-  focused:    { c: [244, 68, 48], lid: .3, br: -.3, bt: -.35, sm: -.25, bl: .25, ps: .9, laptop: 1 },
-  happy:      { c: [214, 80, 56], se: 1, br: .5, sm: 1, op: .8, bl: .9, bo: 1, burst: 1 },
-  excited:    { c: [275, 82, 62], br: .8, sm: 1, op: 1, bl: .8, bo: 1.6, ps: 1.25, sp: 1 },
-  curious:    { c: [196, 62, 50], lid: .05, br: .3, ba: 1, o: .6, bl: .4, ps: 1.1, question: 1 },
-  dizzy:      { c: [0, 70, 55], lid: .1, br: .4, ba: -.6, sm: -.2, op: .3, o: .4, bl: .3, bo: .5, ps: .8, dz: 1 },
-  angry:      { c: [352, 72, 50], lid: .25, br: -.4, bt: -1, sm: -.6, bl: .1, ps: .75, puff: 1 },
-  sad:        { c: [215, 28, 48], lid: .3, br: .2, bt: .8, sm: -.8, ps: 1.15, tear: 1 },
-  sleepy:     { c: [230, 48, 44], lid: .75, br: -.1, bt: .3, op: .7, sm: .02, bl: .3, blanket: 1, zz: .6 },
-  asleep:     { c: [230, 30, 34], lid: 1, br: -.2, bt: .2, sm: .1, zz: 1, blanket: 1 },
-  suspicious: { c: [256, 45, 46], lid: .5, br: -.1, bt: -.5, ba: .7, sm: -.3, side: 1, ps: .85, apps: 1 },
-  worried:    { c: [208, 45, 55], lid: .02, br: .7, bt: 1, sm: -.45, op: .15, ps: 1.2, sweat: 1, bl: .1 },
-  hot:        { c: [14, 78, 55], lid: .35, br: .2, bt: .6, sm: -.15, op: .6, sweat: 1, bl: 1 },
-  love:       { c: [322, 72, 64], se: 1, br: .4, sm: .8, op: .2, bl: 1, hearts: 1, bo: .3 },
-  chomp:      { c: [198, 85, 58], se: .7, br: .45, sm: .5, chew: 1, bl: .8, bo: .4 },
-  yawn:       { c: [226, 50, 46], lid: .75, br: .3, bt: .4, op: 1.2, sm: .02, bl: .1 },
+  calm:       { open: 1, smile: .45, blush: .55 },
+  focused:    { open: .85, flat: .12, smile: .2, blush: .4 },
+  happy:      { happy: 1, smile: 1, mo: .55, blush: .95, lines: 1 },
+  curious:    { open: 1, big: 1.1, o: .35, smile: .1, blush: .5, tilt: .2, q: .7 },
+  surprised:  { open: 1, big: 1.28, o: 1, blush: .45, lines: 1 },
+  annoyed:    { open: 1, flat: .5, smile: -.35, blush: .25, grr: 1, tilt: -.06 },
+  suspicious: { open: 1, flat: .38, smile: -.1, blush: .3, side: 1 },
+  sleepy:     { open: .3, smile: .3, blush: .45, zz: .5 },
+  asleep:     { sleep: 1, smile: .35, blush: .5, zz: 1 },
+  relaxed:    { sleep: 1, smile: .55, blush: .6 },
+  sad:        { open: 1, big: 1.08, smile: -.55, blush: .3, tear: 1 },
+  worried:    { open: 1, big: 1.12, smile: -.3, blush: .2, sweat: 1 },
+  hot:        { open: .7, smile: -.1, mo: .35, blush: 1, sweat: 1 },
+  love:       { happy: 1, smile: .85, mo: .2, blush: 1, hearts: 1, tilt: .1 },
+  chomp:      { happy: .8, smile: .5, chew: 1, blush: .8 },
+  yawn:       { open: .15, mo: 1, o: .4, smile: 0, blush: .3 },
+  dizzy:      { open: 1, dz: 1, smile: -.1, mo: .3, blush: .4 },
+  stretchy:   { happy: 1, o: .8, smile: .3, blush: .7 },
 };
-const KEYS = ['lid','se','br','bt','ba','sm','op','o','bl','bo','ps','sp','dz','puff','tear','zz',
-              'side','sweat','hearts','chew','look','laptop','burst','question','apps','blanket'];
-const DEF = { ps: 1 };
-const MOOD_NAMES = Object.keys(MOODS);
+const KEYS = ['open', 'happy', 'sleep', 'big', 'flat', 'smile', 'mo', 'o', 'blush', 'tilt', 'chew', 'dz', 'side',
+              'lines', 'q', 'zz', 'hearts', 'sweat', 'tear', 'grr'];
+const DEF = { big: 1 };
+const MOOD_NAMES = ['calm', 'happy', 'curious', 'surprised', 'annoyed', 'sleepy', 'asleep', 'love', 'sad', 'dizzy'];
 
 const DISTRACT = /youtube|instagram|netflix|reddit|facebook|twitter|\bx\.com\b|tiktok|twitch|prime video|hotstar|9gag/i;
 const WORK_APP = /code|jetbrains|idea|pycharm|webstorm|android-studio|terminal|kitty|alacritty|konsole|tilix|obsidian|libreoffice|notion|figma|zed|sublime|gedit|texstudio|claude/i;
@@ -34,61 +36,84 @@ const WORK_APP = /code|jetbrains|idea|pycharm|webstorm|android-studio|terminal|k
 const now = () => performance.now();
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, k) => a + (b - a) * k;
+const pick = a => a[Math.floor(Math.random() * a.length)];
 
-// ---------------- persistent store (stats, skins, berries) ----------------
-const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
-const STORE_KEY = 'bluey.v1';
+// ---------------- persistent store ----------------
+const dkey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const today = () => dkey(new Date());
+const STORE_KEY = 'bluey.v2';
 const store = (() => {
-  let s = {};
-  try { s = JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); } catch (e) {}
-  const st = Object.assign({ days: {}, berries: 0, fed: 0, pets: 0, skin: 'blueberry', eyewear: 'glasses', hp: true,
-                             hat: 'none', lastGreet: '', hinted: false }, s);
-  if (st.acc) {   // migrate the old single-accessory setting
-    if (st.acc === 'shades' || st.acc === 'glasses') st.eyewear = st.acc;
-    else if (st.acc === 'headphones') st.hp = true;
-    else if (st.acc !== 'none') st.hat = st.acc;
-    delete st.acc;
+  let s = null, old = {};
+  try { s = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); } catch (e) {}
+  if (!s) {      // first run of the plush version: keep stats from the fruit version
+    try { old = JSON.parse(localStorage.getItem('bluey.v1') || '{}'); } catch (e) {}
+    s = { days: old.days, berries: old.berries, fed: old.fed, pets: old.pets, lastGreet: old.lastGreet, hinted: false };
+    for (const k in s) if (s[k] === undefined) delete s[k];
   }
-  return st;
+  return Object.assign({
+    days: {}, berries: 0, fed: 0, pets: 0, lastGreet: '', hinted: false,
+    fur: 'cream', outfit: 'none', hat: 'none', eyewear: 'none', hp: false, bg: 'studio',
+    anim: 'lively', talk: 'normal', quiet: false, persona: 'cheerful', focusMin: 25,
+  }, s);
 })();
-// preview overrides (?skin=strawberry&hat=crown&eye=shades&hp=0) — not saved
+// preview overrides for screenshots — not saved
 const _qs = new URLSearchParams(location.search);
-if (_qs.get('skin')) store.skin = _qs.get('skin');
-if (_qs.get('hat')) store.hat = _qs.get('hat');
-if (_qs.get('eye')) store.eyewear = _qs.get('eye');
+const PREVIEW = _qs.has('preview');
+for (const k of ['fur', 'outfit', 'hat', 'eyewear', 'bg', 'persona']) if (_qs.get(k)) store[k] = _qs.get(k);
 if (_qs.get('hp')) store.hp = _qs.get('hp') !== '0';
-if (_qs.has('preview')) { store.lastGreet = today(); document.documentElement.classList.add('preview'); }   // clean screenshots
-function save() { if (_qs.has('preview')) return;
+if (PREVIEW) { store.lastGreet = today(); store.hinted = true; document.documentElement.classList.add('preview'); }
+function save() { if (PREVIEW) return;
   try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) {} }
 function day(key = today()) { return store.days[key] ??= { min: 0, sessions: 0, longest: 0 }; }
 function dayStreak() {
   const d = new Date(); let n = 0;
   if ((store.days[today()]?.min ?? 0) < 25) d.setDate(d.getDate() - 1);   // today still in progress
   for (;;) {
-    const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    if ((store.days[k]?.min ?? 0) >= 25) { n++; d.setDate(d.getDate() - 1); } else return n;
+    if ((store.days[dkey(d)]?.min ?? 0) >= 25) { n++; d.setDate(d.getDate() - 1); } else return n;
   }
 }
 
 // ---------------- live state ----------------
-const S = { x: .5, y: .5, idle: 0, locked: false, connected: false, typing: false,
+const S = { x: .5, y: .5, idle: 0, locked: false, connected: false, typing: false, lastTyping: -1e9,
             app: '', title: '', bat: null, ac: true, temp: null, notifUntil: 0 };
 let lastLocalInput = now();
 let workStart = now(), lastMilestone = 0, wasAway = false;
 let transient = null;
-let forced = new URLSearchParams(location.search).get('mood');
+let forced = _qs.get('mood');
 if (forced && !MOODS[forced]) forced = null;
 let mood = 'calm', moodSince = 0;
 let distractSince = 0, lastWorkCheer = 0, warnedBat = false, warnedHot = false;
 let activeSec = 0, lastSecond = now();
 const moves = [], switches = [];
 
-// speech bubble
-const bubble = { text: '', until: 0, born: 0 };
-function say(text, ms = 3500) { bubble.text = text; bubble.until = now() + ms; bubble.born = now(); }
-
 function trigger(m, ms) { transient = { m, until: now() + ms }; }
 function isTransient(m) { return transient && transient.m === m && now() < transient.until; }
+
+// ---------------- focus sessions (pomodoro) ----------------
+const sess = { phase: 'idle', start: 0, until: 0 };
+function startFocus(min = store.focusMin) {
+  sess.phase = 'focus'; sess.start = now(); sess.until = now() + min * 60000;
+  trigger('happy', 1800); hop();
+  talk('focus_start', 2);
+}
+function stopFocus() {
+  sess.phase = 'idle';
+  lastMilestone = Math.floor((now() - workStart) / (25 * 60000));
+}
+function tickFocus(t) {
+  if (sess.phase === 'focus' && t >= sess.until) {
+    sess.phase = 'break'; sess.start = t; sess.until = t + 5 * 60000;
+    store.berries++; day().sessions++; save();
+    trigger('happy', 5000);
+    petCelebrate();
+    talk('session_done', 2);
+    setTimeout(() => talk('stretch', 1), 12000);
+  } else if (sess.phase === 'break' && t >= sess.until) {
+    stopFocus();
+    talk('break_over', 1);
+  }
+}
+const focusing = () => sess.phase === 'focus';
 
 // ---------------- messages from the laptop ----------------
 function onState(d) {
@@ -96,6 +121,7 @@ function onState(d) {
   const dist = Math.hypot(nx - S.x, ny - S.y);
   if (dist > 0) moves.push([now(), dist]);
   S.x = nx; S.y = ny; S.idle = d.i; S.locked = !!d.l; S.typing = !!d.k;
+  if (S.typing) S.lastTyping = now();
 }
 
 function onFocus(d) {
@@ -109,7 +135,7 @@ function onFocus(d) {
   if (d.sw) {
     switches.push(t);
     while (switches.length && t - switches[0] > 10000) switches.shift();
-    if (switches.length >= 6) { trigger('angry', 5000); say('Stop jumping around! 😤', 3000); switches.length = 0; return; }
+    if (switches.length >= 6) { trigger('annoyed', 4000); talk('switching', 1); switches.length = 0; return; }
     if (WORK_APP.test(S.app) && !wasWork && t - lastWorkCheer > 60000) { lastWorkCheer = t; trigger('happy', 1500); }
   }
 }
@@ -117,22 +143,22 @@ function onFocus(d) {
 function onInfo(d) {
   const wasAc = S.ac;
   S.bat = d.bat; S.ac = !!d.ac; S.temp = d.temp;
-  if (S.ac && !wasAc && S.bat !== null && S.bat <= 30) { trigger('happy', 3000); say('Ahh, power! ⚡'); }
-  if (S.bat !== null && S.bat <= 15 && !S.ac && !warnedBat) { warnedBat = true; say(`Battery ${S.bat}%! Plug in 🔌`, 5000); }
+  if (S.ac && !wasAc && S.bat !== null && S.bat <= 30) { trigger('happy', 3000); talk('power', 1); }
+  if (S.bat !== null && S.bat <= 15 && !S.ac && !warnedBat) { warnedBat = true; talk('battery', 2, S.bat); }
   if (S.ac || (S.bat ?? 100) > 20) warnedBat = false;
-  if ((S.temp ?? 0) >= 85 && !warnedHot) { warnedHot = true; say(`Phew, ${Math.round(S.temp)}°C! 🥵`, 4000); }
+  if ((S.temp ?? 0) >= 85 && !warnedHot) { warnedHot = true; talk('hot', 2, Math.round(S.temp)); }
   if ((S.temp ?? 0) < 78) warnedHot = false;
 }
 
 function onNotif(d) {
-  S.notifUntil = now() + 3500;
-  if (!transient || now() > transient.until) trigger('curious', 2500);
-  say(`🔔 ${d.app || 'Notification'}`, 3000);
+  S.notifUntil = now() + 3000;
+  if (!transient || now() > transient.until) trigger('curious', 2200);
+  talk('notif', 0, d.app || 'Something');
 }
 
 // ---------------- connection ----------------
 // Two ways in: the Android app pushes USB data via blueyFeed() (no USB debugging needed),
-// or a websocket (browser testing / adb reverse).
+// or a websocket (browser testing on the laptop).
 let wsUp = false, usbLast = 0;
 function updateConnected() {
   const was = S.connected;
@@ -156,6 +182,7 @@ setInterval(updateConnected, 1000);
 
 const WS_URL = location.protocol.startsWith('http') ? `ws://${location.host}/ws` : 'ws://127.0.0.1:8765/ws';
 function connect() {
+  if (PREVIEW) return;
   let ws;
   try { ws = new WebSocket(WS_URL); } catch (e) { setTimeout(connect, 3000); return; }
   ws.onopen = () => { wsUp = true; updateConnected(); };
@@ -168,11 +195,11 @@ function greet() {
   if (store.lastGreet === today()) return;
   store.lastGreet = today(); save();
   const h = new Date().getHours();
-  trigger('happy', 3000);
-  say(h < 12 ? 'Good morning! ☀️' : h < 17 ? 'Good afternoon! 🌤️' : 'Good evening! 🌙', 4000);
+  trigger('happy', 3000); petWave();
+  talk(h < 12 ? 'hello_morning' : h < 17 ? 'hello_afternoon' : 'hello_evening', 1);
   if (!store.hinted) {
     store.hinted = true; save();
-    setTimeout(() => say('Psst: long-press me for outfits, swipe up for stats', 6000), 4500);
+    setTimeout(() => say('Tip: hold me to dress me up. Tap the clock to focus.', 6500), 6000);
   }
 }
 
@@ -196,55 +223,58 @@ function nightLevel() {
   const h = new Date().getHours();
   return h < 5 ? 2 : h >= 22 ? 1 : 0;
 }
-function isNoon() { const h = new Date().getHours(); return h >= 12 && h < 14; }
 function tickDayNight(t) {
   const n = nightLevel();
-  const sleepyish = mood === 'sleepy' || (n > 0 && (mood === 'calm' || mood === 'focused'));
+  const sleepyish = mood === 'sleepy' || (n > 0 && (mood === 'calm' || mood === 'focused')) ||
+                    (store.persona === 'sleepy' && mood === 'calm');
   if (sleepyish && t > nextYawn && !transient) {
     trigger('yawn', 2200);
-    nextYawn = t + (mood === 'sleepy' ? 20000 : 90000 + Math.random() * 90000);
+    nextYawn = t + (mood === 'sleepy' ? 20000 : 90000 + Math.random() * 120000);
   }
-  if (n === 2 && S.connected && S.idle < 30000 && t - lastNightNudge > 10 * 60000) {
+  if (n >= 1 && S.connected && S.idle < 30000 && t - lastNightNudge > 30 * 60000) {
     lastNightNudge = t;
-    say("It's late... time to sleep? 🌙", 6000);
+    talk('late', 1);
   }
 }
 
 // ---------------- the mood decision ----------------
-const PRIORITY = new Set(['asleep', 'happy', 'angry', 'dizzy', 'love', 'chomp', 'curious']);
+const PRIORITY = new Set(['asleep', 'happy', 'annoyed', 'dizzy', 'love', 'chomp', 'curious', 'surprised', 'yawn']);
+let saidLong = 0, saidBusy = -Infinity;
 function decideMood(t) {
   if (!S.connected) S.idle = t - lastLocalInput;
   if (S.locked || S.idle >= 120000) wasAway = true;
   else if (wasAway && S.idle < 2000) {
-    wasAway = false; workStart = t; lastMilestone = 0;
-    trigger('happy', 4000); jump = 1; say('Welcome back! 💙');
+    wasAway = false; workStart = t; saidLong = 0;
+    if (!focusing()) lastMilestone = 0;
+    trigger('happy', 3500);
+    setTimeout(() => talk('welcome', 1), 2600);
   }
   const work = t - workStart;
   const ms = Math.floor(work / (25 * 60000));
-  if (ms > lastMilestone && S.idle < 30000) {
-    lastMilestone = ms; trigger('happy', 5000); jump = 1;
-    if (S.connected) { store.berries++; day().sessions++; save(); say('Focus session done! +1 🫐', 5000); }
+  if (sess.phase === 'idle' && ms > lastMilestone && S.idle < 30000) {     // automatic sessions
+    lastMilestone = ms;
+    if (S.connected) { store.berries++; day().sessions++; save(); trigger('happy', 4000); talk('session_done', 2); petCelebrate(); }
+  }
+  if (!focusing() && work > 50 * 60000 && !saidLong && S.idle < 30000) { saidLong = t; talk('long_focus', 1); }
+  if (t - S.lastTyping < 2000 && t - saidBusy > 60 * 60000 && work > 15 * 60000 && !focusing()) {
+    saidBusy = t; talk('busy', 1, null, true);
   }
   while (moves.length && t - moves[0][0] > 1000) moves.shift();
   const shake = moves.reduce((a, m) => a + m[1], 0);
-  if (shake > 3.5 && !isTransient('dizzy')) { trigger('dizzy', 3000); moves.length = 0; say('Whoaaa 😵‍💫', 2000); }
+  if (shake > 3.5 && !isTransient('dizzy')) { trigger('dizzy', 2600); moves.length = 0; talk('shake', 0); }
 
   if (forced) return forced;
   if (S.locked) return 'asleep';
   if (transient && t < transient.until) return transient.m;
   transient = null;
-  if (S.idle >= 600000) return 'sad';
   if (S.idle >= 120000) return 'asleep';
   if (S.idle >= 30000) return 'sleepy';
   if ((S.temp ?? 0) >= 85) return 'hot';
   if (S.bat !== null && S.bat <= 15 && !S.ac) return 'worried';
   if (distractSince && t - distractSince > 8000) {
-    if (t - distractSince < 9000 && bubble.until < t) say('Hmm... 👀 is this focus time?', 3000);
+    if (t - distractSince < 9000) talk('distract', 1);
     return 'suspicious';
   }
-  if (work >= 90 * 60000) return 'angry';
-  if (work >= 60 * 60000) return 'excited';
-  if (work >= 10 * 60000) return 'focused';
-  if (S.x < .03 || S.x > .97 || S.y < .03 || S.y > .97) return 'curious';
+  if (focusing() || work >= 10 * 60000) return 'focused';
   return 'calm';
 }
